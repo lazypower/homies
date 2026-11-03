@@ -42,6 +42,10 @@ fi
 {{ if eq .role "work" }}
 ### Gitsign credential cache
 export GITSIGN_CREDENTIAL_CACHE="$HOME/Library/Caches/sigstore/gitsign/cache.sock"
+
+### prowl PR reviewer LaunchAgent
+alias prowl-off='launchctl bootout gui/$(id -u)/dev.chainguard.prowl'
+alias prowl-on='launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.chainguard.prowl.plist'
 {{ end -}}
 
 {{ if ne .role "work" }}
