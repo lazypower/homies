@@ -82,6 +82,8 @@ it to the user and get a go.
 
 ```
 DESIGN.md                 8-minute read, the front door
+AGENTS.md                 instructions for agents implementing the design
+CLAUDE.md                 one line: @AGENTS.md
 devbox.json               dependencies for the build
 docs/
   adr/ADR-NNN-<slug>.md   one per real decision
@@ -98,6 +100,7 @@ need it:
 - `references/spec-guide.md` for docs/spec: contract, lifecycle, agent-facing text
 - `references/roadmap-template.md` for docs/roadmap.md and its tags
 - `references/hardening-template.md` for docs/hardening.md
+- `references/agents-template.md` for AGENTS.md and CLAUDE.md
 - `references/devbox-template.json` for devbox.json
 - `references/review-checklist.md` for the orchestrator's review pass
 

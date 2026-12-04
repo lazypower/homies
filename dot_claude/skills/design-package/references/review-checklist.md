@@ -26,6 +26,9 @@ after every Codex round. Send failures back to the worker with the evidence.
       `v1 candidate`.
 - [ ] Accepted risks in hardening.md match the Consequences in the ADRs.
 - [ ] Every link resolves.
+- [ ] AGENTS.md exists, its doc map, contract location, and secure defaults
+      match the ADRs and specs, and CLAUDE.md is the single line
+      `@AGENTS.md`.
 
 ## Design axioms
 
