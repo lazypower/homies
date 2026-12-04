@@ -1,16 +1,33 @@
 # AGENTS.md template
 
 AGENTS.md is vendor neutral, so Codex and other agents read it. Claude Code
-reads CLAUDE.md, so the package also ships a CLAUDE.md containing one line:
+reads CLAUDE.md, so the repo's CLAUDE.md must import it with the line
+`@AGENTS.md`. A new CLAUDE.md is that one line; an existing one with content
+of its own gets the line added, never replaced.
 
-```
-@AGENTS.md
-```
+This skeleton gives structure and the minimum set of sections. It is not
+text to fill in. Write AGENTS.md for an agent arriving cold to implement the
+design in this repository: about 400 to 600 words plus repo-specific
+sections. It points at the docs rather than restating them, so it cannot
+drift from them.
 
-Write AGENTS.md for an agent arriving cold to implement the design: about
-400 to 600 words. It points at the docs rather than restating them, so it
-cannot drift from them. Fill the placeholders and cut sections that do not
-apply.
+Before writing:
+
+1. **Read the target repo.** Existing AGENTS.md, CLAUDE.md, CONTRIBUTING,
+   README, Makefile or devbox scripts, CI config, and the language's
+   conventions in the code.
+2. **Merge, never clobber.** Keep every existing agent instruction and
+   integrate these sections around it. Flag conflicts to the user instead
+   of resolving them silently.
+3. **Carry extension instructions in,** each as its own section in your own
+   words: every invariant or "never do X" from the ADRs (or a link to it),
+   the user's interview instructions about how agents work here, existing
+   repo-level rules, and domain-specific operating instructions such as a
+   memory system the repo uses. The sections below are the floor, not the
+   ceiling.
+4. **Make every line true here.** Real commands from the repo's tooling,
+   real paths, real module names. Cut any generic sentence that does not
+   hold for this repo. No `<placeholders>` survive.
 
 ```markdown
 # Agent instructions for <name>

@@ -27,8 +27,14 @@ after every Codex round. Send failures back to the worker with the evidence.
 - [ ] Accepted risks in hardening.md match the Consequences in the ADRs.
 - [ ] Every link resolves.
 - [ ] AGENTS.md exists, its doc map, contract location, and secure defaults
-      match the ADRs and specs, and CLAUDE.md is the single line
-      `@AGENTS.md`.
+      match the ADRs and specs, and CLAUDE.md imports it with `@AGENTS.md`.
+- [ ] AGENTS.md has no unfilled placeholders (`grep -n '<[a-z ]*>' AGENTS.md`).
+- [ ] Every command in AGENTS.md exists in the repo's tooling (devbox
+      scripts, Makefile, CI). Run or look up each one.
+- [ ] Every agent instruction that was in AGENTS.md or CLAUDE.md before the
+      package survived the merge. Diff against the previous commit.
+- [ ] Each ADR invariant or "never do X" appears in AGENTS.md or is linked.
+- [ ] The user's interview instructions about agent behavior are present.
 
 ## Design axioms
 

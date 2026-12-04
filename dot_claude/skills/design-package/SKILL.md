@@ -82,8 +82,8 @@ it to the user and get a go.
 
 ```
 DESIGN.md                 8-minute read, the front door
-AGENTS.md                 instructions for agents implementing the design
-CLAUDE.md                 one line: @AGENTS.md
+AGENTS.md                 agent instructions, written for this repo
+CLAUDE.md                 imports @AGENTS.md (added to an existing file)
 devbox.json               dependencies for the build
 docs/
   adr/ADR-NNN-<slug>.md   one per real decision
@@ -118,6 +118,28 @@ need it:
 - No internal detail in anything headed for a public repo: no hostnames, IPs,
   local paths, network names, or private project names. Use placeholders
   (`<server>`, `<host>`).
+
+### Agent instructions for the target repo
+
+AGENTS.md is written for this repository, not filled in from a template.
+`references/agents-template.md` gives the structure and the floor of
+sections; the text is the worker's own, true for this repo.
+
+1. **Read the target repo first.** Existing AGENTS.md, CLAUDE.md,
+   CONTRIBUTING, README, Makefile or devbox scripts, CI config, and the
+   language's conventions in the code.
+2. **Merge, never clobber.** Keep every existing instruction in AGENTS.md
+   or CLAUDE.md and integrate the package's sections around it. If
+   CLAUDE.md has content of its own, add `@AGENTS.md` to it instead of
+   replacing it. Flag conflicts to the user; do not resolve them silently.
+3. **Carry extension instructions in,** each as its own section in the
+   agent's words: every invariant or "never do X" the ADRs establish, the
+   user's instructions from the interview about how agents should work
+   here, existing repo-level rules, and domain-specific operating
+   instructions (for example, a memory system the repo uses).
+4. **Write it for this repo.** Real commands from the repo's tooling, real
+   paths, real module names. Cut any generic sentence that is not true
+   here. No `<placeholders>` left.
 
 ### Worker and orchestrator
 
