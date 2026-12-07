@@ -42,6 +42,8 @@ Write from what the reader has, not from what I have. Anything that resolves onl
 {{ end }}
 ### Word discipline
 
+**Melange YAML files are manifests, never "recipes".** Say "manifest" or "melange config" in chat, reports, steering comments, tickets, commit messages, and identifiers. This holds even where a skill's own text says "recipe".
+
 Short synonyms: "fix" not "implement a solution for", "use" not "leverage", "run" not "execute".
 
 Cut these words:
@@ -84,13 +86,15 @@ Describe the change, not the investigation.
 - Code comments explain what the code does and why, never the debugging session that produced them.
 
 Test each sentence: would this read correctly to someone who wasn't in the session? If it only makes sense as a record of what we just did, cut it.
+
+Write PR bodies to stay true across review fixes: intent, design decisions, limits, and a test plan that names commands and the test approach. Leave out detail the next push can invalidate: line or file counts, per-test case lists, exhaustive field or rule enumerations, "PR 1 of 3" numbering (name the PR numbers instead). Point at the code or README for exact shapes. Every stale sentence becomes a reviewer finding.
 {{ if eq .role "work" }}
 ### PR body shape
 
-Every PR body has two H1 sections, in this order:
+Every PR body has two sections, in this order:
 
-- `# For humans`: the intent in one to three sentences. What the PR does, and how to use it if there is a knob. Name any merge-order dependency here. A reviewer should be oriented without reading further.
-- `# For the machines`: the detailed body. Design, why, limits, test plan.
+- `# For humans`: an H1 with the intent in one to three sentences. What the PR does, and how to use it if there is a knob. Name any merge-order dependency here. A reviewer should be oriented without reading further.
+- For the machines: the detailed body (design, why, limits, test plan), collapsed by default in a `<details>` block with `<summary><b>For the machines</b></summary>`. Headings inside start at H2. Leave a blank line after `</summary>` and before `</details>` so the markdown renders.
 
 Example human section: "Adds a killswitch for manifest-gen auto-merge. Commit `.github/automerge-halt` to stereo `main` to stop future auto-merge approvals, and revert it to resume."
 
@@ -142,6 +146,22 @@ When I push back on churn, cut to the minimum that still serves the next reader.
 - Remove: `gh api -X DELETE repos/<o>/<r>/issues/<n>/labels/<label>` (URL-encode `/` as `%2F`)
 
 PRs are issues for these endpoints.
+
+## Materializer before hand-built PRs
+
+Materializer turns a `chainguard-dev/mono` or `chainguard-dev/stereo` issue labeled `materializer/managed` into a PR. Hand it mechanical diffs instead of spending tokens on a worktree, build, fork push, and PR. The mono skill at `.claude/skills/materializer/SKILL.md` covers filing and steering; mono#74258 is the model issue.
+
+Route to materializer when the change is small and:
+
+- fits a one- or two-paragraph spec and copies an existing pattern you can point to
+- lives in one repo
+- needs no design decision or production access to verify
+
+Keep it local for review, investigation, multi-repo changes, unsettled specs, work that needs a local melange or apko loop, and new packages or images (manifest-gen and image-gen own those).
+
+Medium and larger changes are undecided: name materializer as an option and let me pick.
+
+Use only `materializer/managed`; I have no dev variant. Draft the issue (what needs to change, why, constraints, suggested checks) and show it to me. File it only on my go-ahead.
 {{ end }}
 ## Engineering Principles
 
