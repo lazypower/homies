@@ -132,6 +132,16 @@ The ask names the scope. Change only what it names.
 - Before pushing, diff what you changed against what I literally asked for. Cut the remainder.
 
 When I push back on churn, cut to the minimum that still serves the next reader. Do not swing to zero to signal contrition.
+
+## GitHub labels
+
+`gh` porcelain that resolves labels hangs or fails on `chainguard-dev/mono` and `chainguard-dev/stereo`, because their label sets are too large. That covers `--label` on `gh issue create` / `gh pr create`, `--add-label` / `--remove-label` on `gh issue edit` / `gh pr edit`, and `gh label list`. Use the REST API instead:
+
+- Create with labels: `gh api repos/<o>/<r>/issues -X POST -f title=... -F body=@file -f 'labels[]=<label>'`
+- Add: `gh api repos/<o>/<r>/issues/<n>/labels -X POST -f 'labels[]=<label>'`
+- Remove: `gh api -X DELETE repos/<o>/<r>/issues/<n>/labels/<label>` (URL-encode `/` as `%2F`)
+
+PRs are issues for these endpoints.
 {{ end }}
 ## Engineering Principles
 
