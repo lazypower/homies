@@ -147,6 +147,20 @@ When I push back on churn, cut to the minimum that still serves the next reader.
 
 PRs are issues for these endpoints.
 
+## Local review before pushing to mono
+
+Before pushing a change to a `chainguard-dev/mono` PR, opening one or pushing a review fix, run the Checks reviewers locally with the mono `/local-code-review` skill (`cg agent reviewer --local`) and settle their findings first. Bill the model calls to the Vertex project `dev-flux-capacitor`; that is my standing choice for mono's local review. Follow the skill's three-round cap. It catches the bot and security reviewer findings before they cost a push, a dismissed approval and a review round.
+
+## Protect approvals
+
+Every push to an approved PR dismisses the approval, and every re-approval ask spends a peer's time and goodwill. Plan pushes so a reviewer approves each commit once.
+
+- Before asking for review, rebase on current main and check the PR merges cleanly. Check what's in flight in the same files (open PRs, recent merges) and land or rebase around it first.
+- Fold every pending fix into one push: open findings, local review results, and the rebase. Don't push a doc or test nit onto an approved PR on its own. Ask me whether it can wait for a follow-up PR.
+- Landing a stack: before asking for any approvals, line up every PR against main so each merge needs no rebase after approval. If the stack shares files with other in-flight work, propose folding it into fewer PRs.
+- Merge the moment a PR is approved and green, before main moves under it.
+- If a re-approval is still needed, tell me before asking the reviewer, with the count for that reviewer today.
+
 ## Materializer before hand-built PRs
 
 Materializer turns a `chainguard-dev/mono` or `chainguard-dev/stereo` issue labeled `materializer/managed` into a PR. Hand it mechanical diffs instead of spending tokens on a worktree, build, fork push, and PR. The mono skill at `.claude/skills/materializer/SKILL.md` covers filing and steering; mono#74258 is the model issue.
