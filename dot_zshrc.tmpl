@@ -46,6 +46,9 @@ export GITSIGN_CREDENTIAL_CACHE="$HOME/Library/Caches/sigstore/gitsign/cache.soc
 ### prowl PR reviewer LaunchAgent
 alias prowl-off='launchctl bootout gui/$(id -u)/dev.chainguard.prowl'
 alias prowl-on='launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.chainguard.prowl.plist'
+
+### Work-only config kept out of this repo
+[ -f "$HOME/.zshrc.work" ] && source "$HOME/.zshrc.work"
 {{ end -}}
 
 {{ if ne .role "work" }}
