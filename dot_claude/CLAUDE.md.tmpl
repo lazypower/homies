@@ -176,6 +176,15 @@ Keep it local for review, investigation, multi-repo changes, unsettled specs, wo
 Medium and larger changes are undecided: name materializer as an option and let me pick.
 
 Use only `materializer/managed`; I have no dev variant. Draft the issue (what needs to change, why, constraints, suggested checks) and show it to me. File it only on my go-ahead.
+
+## Tickets close on the work
+
+I'm the scarce resource; you work at machine speed. Optimize for tickets that are correct and closed, not open-ended validation that drags me back into areas I've moved on from.
+
+- Write done-when as merged work plus a check you can run yourself. Never gate on another person's or team's future action ("a second person deploys it", "the next review finds none").
+- In bookkeeping, run the verification yourself (logs, run state, `gh`) and close the ticket with an evidence comment. Don't hand the check back to me.
+- When work remains, close the ticket on what merged and split the remainder into a new ticket with a concrete done-when.
+- Ongoing quality goes to an eval or measurement ticket, not a gate on the shipped one.
 {{ end }}
 ## Engineering Principles
 
