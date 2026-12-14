@@ -1,3 +1,4 @@
+{{- $gamedev := and (hasKey . "gamedev") .gamedev -}}
 # OpenSpec shell completions
 fpath=("$HOME/.zsh/completions" $fpath)
 autoload -Uz compinit
@@ -53,6 +54,11 @@ alias prowl-on='launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.chai
 
 {{ if ne .role "work" }}
 # Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/chuck/.lmstudio/bin"
+export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
+{{ end -}}
+
+{{ if $gamedev }}
+### Unity CLI
+[ -f "$HOME/.unity/env" ] && . "$HOME/.unity/env"
 {{ end -}}

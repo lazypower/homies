@@ -15,7 +15,18 @@ My dotfiles, managed with [chezmoi](https://www.chezmoi.io).
 
 ## Multi-machine setup
 
-Configs are templated for multiple machines — personal macOS, work macOS, Linux. On first init, chezmoi will prompt for machine role and work email if applicable.
+Configs are templated for multiple machines: personal macOS, work macOS, Linux.
+On first init, chezmoi prompts for machine role, work email if applicable, and
+the capability flags that say what the host is for:
+
+| Flag | Adds |
+| --- | --- |
+| `creative` | Final Cut Pro, Logic Pro |
+| `gamedev` | Unity Hub, Blender, the Unity CLI hook in `.zshrc` |
+
+Flags live in `~/.config/chezmoi/chezmoi.yaml` and are asked once. Adding a flag
+to `.chezmoi.yaml.tmpl` means re-running `chezmoi init` on each host to be
+prompted; until then that host reads the flag as false.
 
 ## Quick start
 

@@ -5,6 +5,14 @@
 {{-   $email = promptStringOnce . "email" "Work email address" -}}
 {{- end -}}
 
+{{- /* Capability flags describe what this host is *for*. The Brewfile and
+       shell config derive from them, so a host declares its purpose once
+       here instead of repeating hostname checks across templates. */ -}}
+{{- $creative := promptBoolOnce . "creative" "Creative apps (Final Cut Pro, Logic Pro)" false -}}
+{{- $gamedev := promptBoolOnce . "gamedev" "Game development tooling (Unity, Blender)" false -}}
+
 data:
   role: {{ $role | quote }}
   email: {{ $email | quote }}
+  creative: {{ $creative }}
+  gamedev: {{ $gamedev }}

@@ -1,3 +1,15 @@
 #!/bin/bash
-# Brewfile hash: {{ include "dot_Brewfile.tmpl" | sha256sum }}
-brew bundle --global
+# Rendered Brewfile hash: {{ includeTemplate "dot_Brewfile.tmpl" . | sha256sum }}
+set -euo pipefail
+
+# --no-upgrade keeps this step about *presence*, not versions. Upgrading is
+# topgrade's brew/mas steps' job, and letting bundle do it makes every apply
+# try to `mas upgrade`, which needs sudo and stalls a non-interactive run.
+brew bundle --global --no-upgrade
+
+# `brew bundle` only ever installs, so anything installed by hand stays
+# invisible and accumulates. Surface it each cycle without removing it;
+# adopt what belongs in dot_Brewfile.tmpl and run
+# `brew bundle cleanup --global --force` to drop the rest.
+echo "==> Installed here but not in the Brewfile:"
+brew bundle cleanup --global || true

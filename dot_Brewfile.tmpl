@@ -1,17 +1,29 @@
+{{- /* Capability flags default to false when a host's chezmoi.yaml predates
+       them, so an un-reinitialized host still renders a valid Brewfile.
+       Re-run `chezmoi init` on that host to be prompted for the flags. */ -}}
+{{- $creative := and (hasKey . "creative") .creative -}}
+{{- $gamedev := and (hasKey . "gamedev") .gamedev -}}
 # Core tools - all machines
 brew "atuin"
+brew "btop"
 brew "direnv"
 brew "gh"
+brew "git"
 brew "glow"
 brew "go"
 brew "jq"
 brew "just"
 brew "neovim"
+brew "node"
+brew "openspec"
 brew "restic"
 brew "ripgrep"
 brew "shellcheck"
+brew "socat"
 brew "starship"
+brew "tea"
 brew "tmux"
+brew "topgrade"
 brew "tree"
 brew "uv"
 brew "watch"
@@ -30,43 +42,51 @@ brew "ffmpeg"
 brew "mas"
 tap "lazypower/tap"
 brew "lazypower/tap/continuity-dev"
+cask "1password"
 cask "1password-cli"
 cask "claude-code@latest"
-{{ end -}}
+cask "ghostty"
+cask "stats"
+mas "Tailscale", id: 1475387142
 
+{{ end -}}
 {{ if eq .chezmoi.os "linux" -}}
 # Linux
-brew "btop"
 brew "dysk"
 brew "helm"
 brew "nmap"
 brew "sqlite"
-brew "tea"
-brew "topgrade"
-{{ end -}}
 
+{{ end -}}
 {{ if and (eq .chezmoi.os "darwin") (eq .role "personal") -}}
 # Personal macOS
 brew "ios-deploy"
 brew "swift-format"
 brew "swiftformat"
 brew "swiftlint"
-# brew "tea"
 brew "xcodegen"
-# brew "yt-dlp"
 cask "chatgpt"
 cask "discord"
 mas "1Password for Safari", id: 1569813296
-mas "Affinity Designer 2", id: 1616831348
 mas "Amphetamine", id: 937984704
+mas "DaisyDisk", id: 411643860
 mas "Developer", id: 640199958
-mas "Final Cut Pro", id: 424389933
 mas "Kagi for Safari", id: 1622835804
-mas "Keynote", id: 409183694
-mas "Logic Pro", id: 634148309
-mas "Numbers", id: 409203825
+mas "Keynote", id: 361285480
+mas "Numbers", id: 361304891
 mas "Obsidian Web Clipper", id: 6720708363
-mas "Pages", id: 409201541
-# mas "Tailscale", id: 1475387142
-# mas "Xcode", id: 497799835
+mas "Pages", id: 361309726
+mas "Xcode", id: 497799835
+
+{{ end -}}
+{{ if and (eq .chezmoi.os "darwin") $creative -}}
+# Creative - video and audio production
+mas "Final Cut Pro", id: 424389933
+mas "Logic Pro", id: 634148309
+
+{{ end -}}
+{{ if and (eq .chezmoi.os "darwin") $gamedev -}}
+# Game development
+cask "blender"
+cask "unity-hub"
 {{ end -}}
