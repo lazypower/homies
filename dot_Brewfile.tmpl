@@ -37,6 +37,9 @@ brew "melange"
 
 {{ if eq .chezmoi.os "darwin" -}}
 # macOS
+# OrbStack is the container runtime here, deliberately not a cask: macOS App
+# Management seals notarized bundles, so `--adopt` cannot take over an existing
+# OrbStack.app, and it self-updates through Sparkle regardless. Install by hand.
 brew "coreutils"
 brew "ffmpeg"
 brew "mas"
