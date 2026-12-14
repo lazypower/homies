@@ -16,7 +16,7 @@
 # Run `sudo -v` to cache credentials at the start of the run
 # This avoids a blocking password prompt in the middle of an unattended run
 # (default: false)
-# pre_sudo = false
+pre_sudo = true
 
 # Periodically runs `sudo -v` or `please -w` to avoid password re-prompts during updates (default: false)
 # WARNING: This is a potential security risk; if you walk away from the computer while topgrade is running,
@@ -50,7 +50,9 @@ disable = ["nix"]
 # last = ["system"]
 
 # Ignore failures for these steps
-ignore_failures = ["containers", "chezmoi"]
+# Nothing is ignored: a step that fails should fail the run. Masking a step
+# here means a real breakage can sit unnoticed for months.
+# ignore_failures = []
 
 # List of remote machines with Topgrade installed on them
 # remote_topgrades = ["toothless", "pi", "parnas"]
@@ -412,6 +414,8 @@ ignore_failures = ["containers", "chezmoi"]
 [containers]
 # Specify the containers to ignore while updating (Wildcard supported)
 # ignored_containers = ["ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy:latest", "docker.io*"]
+# forge runner guests are built locally and published to no registry.
+ignored_containers = ["forge/*"]
 # Specify the runtime to use for containers (default: "docker", allowed values: "docker", "podman")
 # runtime = "podman"
 
