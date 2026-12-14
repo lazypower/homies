@@ -16,7 +16,7 @@ user's, and it must be made **explicit before round 1**, not discovered at round
 ## Hard invariants (do not violate)
 
 1. **Cross-model only.** The BREAK seat must be a *different model* — Codex via the
-   MCP driver. Never let Claude (including Claude subagents/workflows) adversarially
+   bundled driver (`codex_break.py`). Never let Claude (including Claude subagents/workflows) adversarially
    review Claude's own work. That blind spot is the entire reason for a combined front.
    - BUILD seat: Claude (workflows fine).
    - BREAK seat: **Codex only** (via `codex_break.py`) — it cannot run inside a Claude Workflow.
@@ -63,7 +63,7 @@ Step 0 pays off most — without a written frame, the adversary invents attacks 
 problem that may not exist (falsify your own premises by measurement *first*).
 
 - BUILD = Claude drafts / refines the design or plan.
-- BREAK = Codex read-only via the MCP driver (see "Running Codex"), fed the Step-0
+- BREAK = Codex read-only via the driver (see "Running Codex"), fed the Step-0
   frame so it attacks the real boundary. Write the frame+ask to a file, then run:
   ```bash
   cat > /tmp/break.txt <<'EOF'
@@ -81,7 +81,7 @@ problem that may not exist (falsify your own premises by measurement *first*).
 ### Mode B — Build / break (a diff exists)
 
 The subject is code. BUILD = implement/fix on a branch or worktree. BREAK = Codex
-reviewing the diff via the MCP driver, framed as an exec prompt against an **explicit
+reviewing the diff via the driver, framed as an exec prompt against an **explicit
 diff range**. Do NOT reach for `codex review --base <branch> "<prompt>"`: that form is
 rejected by the CLI parser (see "Running Codex"), and `--base <branch>` on a worktree
 diffs against the *current* branch tip, not the PR's branch point.
@@ -106,28 +106,37 @@ Keep Codex in the BREAK seat in both modes — read-only, never let it fix.
 
 ## Running Codex (operational — learned the hard way)
 
-- **The MCP driver IS the BREAK path — use it for both modes, not as a fallback.**
-  Run Codex via `codex mcp-server` (stdio) through the bundled driver:
+- **The bundled driver IS the BREAK path — use it for both modes, not as a fallback.**
+  It runs `codex exec --json` with the prompt on stdin:
   ```bash
   python3 ~/.claude/skills/codex-loop/codex_break.py \
-    --prompt-file <frame+ask>.txt --cwd <repo-or-worktree> --effort medium --silence 120 --wall 420
+    --prompt-file <frame+ask>.txt --cwd <repo-or-worktree> --effort medium \
+    [--model gpt-6-sol] --silence 180 --wall 600
   ```
-  It streams `codex/event` heartbeats (`task_started`, `agent_message_content_delta`,
-  `token_count`, `task_complete`) to stderr, applies a **silence-based timeout** (kill
-  only if *no event* for `--silence`s) plus a wall backstop, and prints Codex's findings
-  on stdout. Two reasons it's primary, not optional:
-  1. **It carries the Step-0 frame.** The MCP `codex` tool takes a prompt. Raw
+  It streams the JSONL events (`thread.started`, `turn.started`, `item.completed`,
+  `turn.completed`) to stderr as heartbeats, applies a **silence-based timeout** (kill
+  only if *no event* for `--silence`s) plus a wall backstop, and prints Codex's final
+  message on stdout. Exit codes: 0 done, 2 silence, 3 wall, **4 codex exited before
+  finishing a turn (its stderr tail is printed)**, 5 codex reported an error. Why it's
+  primary:
+  1. **It carries the Step-0 frame.** `codex exec` takes a prompt. Raw
      `codex review --base <branch>` and `codex review --uncommitted` **reject a
      `[PROMPT]` argument** (`error: the argument '--base <BRANCH>' cannot be used with
-     '[PROMPT]'` — the stdin `-` form is rejected too). So the raw review path *cannot*
-     receive your adversarial frame at all; the MCP/exec path is the only one that can.
-  2. **It makes hangs observable** — a live heartbeat instead of staring at 0 bytes,
-     converting a *blind* hang into an *observable* one.
-  `codex mcp-server` exposes only `codex` and `codex-reply` (there is **no `review`
-  tool**), so a diff review is an exec prompt that runs `git diff <merge-base>..HEAD`
-  itself. Resume a thread with `codex-reply` + the `threadId` for a follow-up without a
-  cold start. (Validated 2026-06-29 against mono#44067: 26–73s, exit 0, reproduced the
-  same P1s as a raw `codex review` while also carrying the frame.)
+     '[PROMPT]'` — the stdin `-` form is rejected too), so the review subcommand
+     *cannot* receive your adversarial frame at all.
+  2. **It makes hangs observable** — `--json` streams events, so a live heartbeat
+     replaces staring at 0 bytes (plain `codex exec` buffers everything until done).
+  3. **It fails loudly.** A codex that dies at startup is reported in about a second
+     with its own error, instead of reading as a wedged model.
+  There is no review tool, so a diff review is a prompt that runs
+  `git diff <merge-base>..HEAD` itself. Resume a thread for a follow-up without a cold
+  start with `CODEX_HOME=~/.codex-loop codex exec resume <thread_id>` (the driver logs
+  the id).
+  **History:** the driver used `codex mcp-server` until codex-cli 0.154 removed that
+  subcommand. The CLI then parsed `mcp-server` as a TUI prompt and exited with "stdin is
+  not a terminal", and the old driver, discarding stderr and never checking the process,
+  waited out its silence timeout. It looked exactly like a wedged model. If a run hangs
+  with zero events, suspect the CLI surface before the model.
 - **The reviewer runs in an isolated, capability-stripped `CODEX_HOME`.** The driver
   defaults `--codex-home ~/.codex-loop`, a minimal config the Codex desktop app never
   rewrites. It deliberately loads **no MCP servers and no connectors**: no `node_repl`
@@ -135,8 +144,7 @@ Keep Codex in the BREAK seat in both modes — read-only, never let it fix.
   and `[features] apps = false` to kill the hosted `codex_apps` connector
   (sites/deploy/documents). An autonomous adversarial reviewer reads code and runs
   read-only shell (`git diff`) — it does not control the machine, drive a browser, or
-  deploy anything. Verified: a review under this home starts with `mcp_startup_complete`
-  and **zero servers**. `auth.json` is symlinked to `~/.codex/auth.json` so token
+  deploy anything. The home's `config.toml` configures **zero MCP servers**. `auth.json` is symlinked to `~/.codex/auth.json` so token
   refreshes stay in sync. To add a capability back, edit `~/.codex-loop/config.toml`
   deliberately — never point the loop at the desktop app's `~/.codex`.
 - **Always diff against the merge-base, never the live branch tip.** `--base main`
@@ -145,13 +153,13 @@ Keep Codex in the BREAK seat in both modes — read-only, never let it fix.
   that churns for minutes and reads as a hang. Use `MB=$(git merge-base HEAD <base>)`
   and diff `${MB}..HEAD`. (On mono#44067 this was the difference between 12 files and
   855 files.)
-- **Raw-shell fallback (only if the driver is unavailable).** `codex exec "<prompt>"`
-  accepts a prompt and works; wrap it in `timeout 300` (background it; set any readiness
-  watcher to the same bound), kill + retry **once** on timeout, then proceed on the
-  tests. `codex review` does NOT take a custom prompt — run it bare against an explicit
-  ref (`codex review --base <merge-base-sha>`) and accept its built-in review prompt.
-  `codex exec` buffers all output until completion — 0 bytes mid-run is normal, not a
-  hang; the timeout distinguishes them.
+- **Raw-shell fallback (only if the driver is unavailable).**
+  `CODEX_HOME=~/.codex-loop timeout 600 codex exec -s read-only -C <dir> -o <out.md> -`
+  with the prompt on stdin; `-o` writes only the final message. Without `--json` it
+  buffers all output until completion — 0 bytes mid-run is normal, not a hang; the
+  timeout distinguishes them. `codex review` does NOT take a custom prompt — run it bare
+  against an explicit ref (`codex review --base <merge-base-sha>`) and accept its
+  built-in review prompt.
 - **One BREAK per phase; tests are the gate.** Run Codex once per phase, triage,
   fix, then PROVE the fixes with your own tests (unit + integration). Do **not**
   reflexively re-run Codex to "confirm" — that compounds the hang cost and walks
@@ -167,7 +175,7 @@ Step 0  FRAME      (Claude + user)  — product promise + threat model + done
   │
   ├─► BUILD        (Claude)         — Mode A: draft design   | Mode B: implement / fix
   │
-  ├─► BREAK        (Codex via MCP)  — both modes: codex_break.py against the diff/plan
+  ├─► BREAK        (Codex via exec) — both modes: codex_break.py against the diff/plan
   │
   ├─► ASSESS       (Claude)         — triage every finding through the rubric
   │
