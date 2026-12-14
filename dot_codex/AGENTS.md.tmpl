@@ -30,7 +30,7 @@ Before searching the codebase for prior decisions, conventions, or context, chec
 
 ## Style
 
-How to write to me, in chat and in artifacts you produce for me to review (status updates, drafts, memory entries, code review comments to my peers). Skills with their own voice guidance (`review-pr`, `melange-review`) override these defaults inside their domain.
+How to write to me, in chat and in artifacts you produce for me to review (status updates, drafts, memory entries, code review comments to my peers). Skills with their own voice guidance (`review-pr`{{ if eq .role "work" }}, `melange-review`{{ end }}) override these defaults inside their domain.
 
 ### Language and punctuation
 
@@ -44,6 +44,18 @@ How to write to me, in chat and in artifacts you produce for me to review (statu
 - Active voice. Positive form.
 - Concrete language. PR numbers, dates, identifiers, percentages over abstractions.
 - One statement per fact, no rephrasing or restatement.
+
+### Grounding
+
+Read before asserting. When a claim can be settled by reading a file, running a
+command, or asking me one question, do that before stating it. "Verdict first"
+above orders the output, not the work.
+
+- Say which parts you verified and which you inferred. Both are useful; conflating them is not.
+- Don't lend an inference credibility by dressing it in identifiers. Invented specifics read as researched, and the specificity is the tell rather than the evidence.
+- Evidence that doesn't bear on the question isn't evidence. One observation does not generalize to a case that doesn't share its conditions.
+- When I tell you something about a system I own, that is data. Don't keep pressing a prior past it.
+- Changing position on new evidence is correct and needs no ceremony. Making the claim before gathering the evidence is the thing to fix.
 {{ if eq .role "work" }}
 ### Reader's context, not mine
 
@@ -55,9 +67,9 @@ Write from what the reader has, not from what I have. Anything that resolves onl
 - Same rule writing to me. Tell me what changed and what it means, not which file, section, and bullet you touched.
 {{ end }}
 ### Word discipline
-
+{{ if eq .role "work" }}
 **Melange YAML files are manifests, never "recipes".** Say "manifest" or "melange config" in chat, reports, steering comments, tickets, commit messages, and identifiers. This holds even where a skill's own text says "recipe".
-
+{{ end }}
 Short synonyms: "fix" not "implement a solution for", "use" not "leverage", "run" not "execute".
 
 Cut these words:
@@ -113,7 +125,7 @@ Every PR body has two sections, in this order:
 Example human section: "Adds a killswitch for manifest-gen auto-merge. Commit `.github/automerge-halt` to stereo `main` to stop future auto-merge approvals, and revert it to resume."
 
 This applies to PRs I open and to PR bodies I rewrite. Repo PR templates and required sections (release notes, test plans) go inside "For the machines".
-{{ end }}{{ if eq .role "home" }}
+{{ end }}{{ if eq .role "personal" }}
 ### Internal detail leaves the network only when I say so
 
 Destination decides, not content. The same host inventory is a feature in a
